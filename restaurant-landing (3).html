@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maison — Fine Dining</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Jost:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream:#f5f0e8;
+  --cream-dark:#ede5d4;
+  --brown:#2c1810;
+  --brown-mid:#5c3d2e;
+  --peach:#e8a87c;
+  --peach-light:#f2c9a8;
+  --warm:#d4956a;
+  --black:#1a0f0a;
+  --gray:#8a7060;
+  --font-display:'Playfair Display',serif;
+  --font-body:'Jost',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--brown);font-family:var(--font-body);font-weight:300;overflow-x:hidden}
+
+/* NOISE TEXTURE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:.4}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:14px 56px;background:rgba(245,240,232,0.95);backdrop-filter:blur(8px);border-bottom:1px solid rgba(44,24,16,.08)}
+.nav-logo{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--brown);text-decoration:none}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--brown-mid);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--brown)}
+.nav-reserve{border:1px solid var(--brown);padding:8px 20px;font-family:var(--font-body);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--brown);background:transparent;cursor:pointer;transition:all .3s}
+.nav-reserve:hover{background:var(--brown);color:var(--cream)}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+.hero-left{display:flex;flex-direction:column;justify-content:flex-end;padding:140px 56px 80px;position:relative;z-index:2}
+.hero-tag{font-family:var(--font-mono);font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--warm);margin-bottom:32px;opacity:0;animation:fadeUp .8s .2s forwards}
+.hero-title{font-family:var(--font-display);font-size:clamp(64px,7vw,110px);line-height:.9;font-weight:900;opacity:0;animation:fadeUp .8s .4s forwards;margin-bottom:32px}
+.hero-title em{font-style:italic;color:var(--warm)}
+.hero-desc{font-size:15px;line-height:1.8;color:var(--brown-mid);max-width:360px;opacity:0;animation:fadeUp .8s .6s forwards;margin-bottom:48px}
+.hero-actions{display:flex;gap:20px;align-items:center;opacity:0;animation:fadeUp .8s .8s forwards}
+.btn-primary{background:var(--brown);color:var(--cream);padding:16px 36px;font-family:var(--font-body);font-size:12px;letter-spacing:3px;text-transform:uppercase;border:none;cursor:pointer;transition:transform .2s,background .2s;text-decoration:none;display:inline-block}
+.btn-primary:hover{background:var(--brown-mid);transform:translateY(-2px)}
+.btn-ghost{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--brown-mid);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;transition:color .2s}
+.btn-ghost:hover{color:var(--brown)}
+
+.hero-right{position:relative;overflow:hidden}
+.hero-img-main{width:100%;height:100%;object-fit:cover;filter:saturate(.85);opacity:0;animation:fadeIn 1.2s .3s forwards}
+.hero-badge{position:absolute;bottom:48px;left:-20px;background:var(--peach);padding:28px 32px;border-radius:50%;width:130px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;animation:fadeUp .8s 1s forwards}
+.hero-badge-num{font-family:var(--font-display);font-size:32px;font-weight:900;color:var(--brown);line-height:1}
+.hero-badge-text{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--brown-mid);margin-top:4px}
+
+.hero-scroll{position:absolute;bottom:40px;left:56px;display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gray);opacity:0;animation:fadeUp .8s 1.2s forwards;z-index:2}
+.scroll-dot{width:6px;height:6px;border-radius:50%;background:var(--warm);animation:pulse 2s infinite}
+
+/* MARQUEE */
+.marquee-wrap{border-top:1px solid rgba(44,24,16,.15);border-bottom:1px solid rgba(44,24,16,.15);background:var(--brown);padding:16px 0;overflow:hidden}
+.marquee-track{display:flex;animation:marquee 25s linear infinite;width:max-content}
+.marquee-item{display:flex;align-items:center;gap:24px;padding:0 48px;font-family:var(--font-display);font-size:16px;font-style:italic;color:var(--cream-dark);white-space:nowrap;opacity:.7}
+.marquee-sep{color:var(--warm);font-style:normal}
+
+/* ABOUT / STORY */
+.story{display:grid;grid-template-columns:1fr 1fr;min-height:700px}
+.story-imgs{position:relative;overflow:hidden;background:var(--cream-dark)}
+.story-img-big{width:100%;height:100%;object-fit:cover;filter:saturate(.8)}
+.story-img-small{position:absolute;bottom:40px;right:-30px;width:220px;height:280px;object-fit:cover;border:6px solid var(--cream);filter:saturate(.8)}
+.story-content{padding:100px 80px;display:flex;flex-direction:column;justify-content:center;background:var(--cream)}
+.section-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--warm);margin-bottom:20px}
+.section-title{font-family:var(--font-display);font-size:clamp(40px,5vw,72px);line-height:.95;font-weight:900;margin-bottom:32px}
+.section-title em{font-style:italic;color:var(--warm)}
+.story-text{font-size:15px;line-height:1.9;color:var(--brown-mid);margin-bottom:40px}
+.story-stats{display:flex;gap:48px}
+.story-stat-num{font-family:var(--font-display);font-size:48px;font-weight:900;color:var(--brown);line-height:1}
+.story-stat-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-top:6px}
+
+/* MENU PREVIEW */
+.menu-section{padding:120px 56px;background:var(--cream-dark)}
+.menu-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:80px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.menu-card{background:var(--cream);overflow:hidden;position:relative;cursor:pointer}
+.menu-card-img{height:320px;overflow:hidden}
+.menu-card-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.8);transition:transform .8s ease,filter .4s}
+.menu-card:hover .menu-card-img img{transform:scale(1.06);filter:saturate(1)}
+.menu-card-body{padding:32px 28px}
+.menu-card-tag{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--warm);margin-bottom:12px}
+.menu-card-name{font-family:var(--font-display);font-size:28px;font-weight:700;margin-bottom:10px;color:var(--brown)}
+.menu-card-desc{font-size:13px;line-height:1.7;color:var(--gray);margin-bottom:20px}
+.menu-card-price{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--warm)}
+.menu-card-line{height:1px;background:rgba(44,24,16,.1);margin:20px 0}
+
+/* EXPERIENCE */
+.experience{display:grid;grid-template-columns:1fr 1fr;min-height:600px}
+.exp-content{background:var(--brown);padding:100px 80px;display:flex;flex-direction:column;justify-content:center}
+.exp-content .section-eyebrow{color:var(--peach-light)}
+.exp-content .section-title{color:var(--cream)}
+.exp-content .section-title em{color:var(--peach)}
+.exp-list{list-style:none;display:flex;flex-direction:column;gap:0}
+.exp-item{border-bottom:1px solid rgba(245,240,232,.1);padding:24px 0;display:flex;gap:24px;align-items:flex-start}
+.exp-num{font-family:var(--font-mono);font-size:11px;color:var(--peach);letter-spacing:2px;min-width:32px;margin-top:3px}
+.exp-item h3{font-family:var(--font-display);font-size:20px;color:var(--cream);margin-bottom:6px}
+.exp-item p{font-size:13px;line-height:1.7;color:rgba(245,240,232,.6)}
+.exp-img{position:relative;overflow:hidden}
+.exp-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.7) brightness(.9)}
+
+/* TESTIMONIALS */
+.testimonials{padding:120px 56px;background:var(--cream);text-align:center}
+.testimonials-header{margin-bottom:80px}
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;text-align:left}
+.testimonial{background:var(--cream-dark);padding:48px 40px;position:relative}
+.testimonial::before{content:'\201C';font-family:var(--font-display);font-size:80px;color:var(--peach-light);position:absolute;top:16px;left:32px;line-height:1;opacity:.5}
+.testimonial-text{font-family:var(--font-display);font-style:italic;font-size:16px;line-height:1.7;color:var(--brown-mid);margin-bottom:32px;margin-top:40px}
+.testimonial-name{font-weight:500;font-size:13px;letter-spacing:1px;color:var(--brown)}
+.testimonial-detail{font-size:11px;color:var(--gray);margin-top:4px;letter-spacing:1px}
+.stars{color:var(--warm);font-size:14px;margin-bottom:16px}
+
+/* RESERVATION CTA */
+.reservation{position:relative;min-height:600px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.reservation-bg{position:absolute;inset:0}
+.reservation-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.35) saturate(.6)}
+.reservation-overlay{position:absolute;inset:0;background:rgba(26,15,10,.7)}
+.reservation-content{position:relative;z-index:1;text-align:center;padding:60px}
+.reservation-content .section-eyebrow{color:var(--peach-light);margin-bottom:24px}
+.reservation-content h2{font-family:var(--font-display);font-size:clamp(48px,7vw,100px);font-weight:900;color:var(--cream);line-height:.9;margin-bottom:40px}
+.reservation-content h2 em{font-style:italic;color:var(--peach)}
+.reservation-form{display:flex;gap:0;max-width:600px;margin:0 auto}
+.reservation-input{flex:1;padding:18px 24px;background:rgba(245,240,232,.1);border:1px solid rgba(245,240,232,.2);color:var(--cream);font-family:var(--font-body);font-size:13px;letter-spacing:1px;outline:none}
+.reservation-input::placeholder{color:rgba(245,240,232,.4)}
+.reservation-submit{background:var(--warm);color:var(--cream);border:none;padding:18px 36px;font-family:var(--font-body);font-size:12px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:background .2s;white-space:nowrap}
+.reservation-submit:hover{background:var(--peach)}
+
+/* FOOTER */
+footer{background:var(--black);padding:80px 56px 40px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px}
+.footer-brand{display:flex;flex-direction:column;gap:20px}
+.footer-logo{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--cream);letter-spacing:3px}
+.footer-tagline{font-size:13px;line-height:1.7;color:rgba(245,240,232,.6);max-width:260px}
+.footer-col h4{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--peach-light);margin-bottom:20px}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.footer-col a{font-size:13px;color:rgba(245,240,232,.6);text-decoration:none;transition:color .2s}
+.footer-col a:hover{color:var(--cream)}
+.footer-bottom{background:var(--black);padding:24px 56px;border-top:1px solid rgba(245,240,232,.1);display:flex;justify-content:space-between;align-items:center}
+.footer-bottom p{font-size:12px;color:rgba(245,240,232,.3);letter-spacing:1px}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease}
+.reveal.visible{opacity:1;transform:none}
+
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+@media(max-width:900px){
+  nav{padding:20px 24px}.nav-links{display:none}
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-left{padding:120px 24px 60px}
+  .hero-right{height:400px}
+  .story,.experience{grid-template-columns:1fr}
+  .story-imgs{height:400px}
+  .story-img-small{display:none}
+  .story-content,.exp-content{padding:60px 24px}
+  .exp-img{height:400px}
+  .menu-section,.testimonials{padding:80px 24px}
+  .menu-grid,.testimonials-grid{grid-template-columns:1fr}
+  .menu-header{flex-direction:column;align-items:flex-start;gap:20px}
+  .reservation-form{flex-direction:column}
+  footer{grid-template-columns:1fr;gap:40px;padding:60px 24px 40px}
+  .footer-bottom{flex-direction:column;gap:12px;text-align:center;padding:24px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Maison</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#reserve">Reserve</a></li>
+  </ul>
+  <button class="nav-reserve">Reserve a Table</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">// Est. 2015 — Fine Dining</p>
+    <h1 class="hero-title">Where Food<br>Becomes<br><em>Art.</em></h1>
+    <p class="hero-desc">A culinary journey crafted from the finest seasonal ingredients, prepared with intention and served with grace.</p>
+    <div class="hero-actions">
+      <a href="#reserve" class="btn-primary">Reserve a Table</a>
+      <a href="#menu" class="btn-ghost">View Menu</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img class="hero-img-main" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=85&fit=crop" alt="Fine dining" loading="eager">
+    <div class="hero-badge">
+      <div class="hero-badge-num">★4.9</div>
+      <div class="hero-badge-text">Guest Rating</div>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-dot"></div>Scroll to explore</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>Seasonal Menu</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Chef's Table</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Private Dining</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Wine Pairing</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Farm to Table</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Tasting Menus</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Seasonal Menu</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Chef's Table</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Private Dining</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Wine Pairing</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Farm to Table</span><span class="marquee-sep">✦</span></div>
+    <div class="marquee-item"><span>Tasting Menus</span><span class="marquee-sep">✦</span></div>
+  </div>
+</div>
+
+<!-- STORY -->
+<section class="story" id="story">
+  <div class="story-imgs reveal">
+    <img class="story-img-big" src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=900&q=80&fit=crop" alt="Chef" loading="lazy">
+    <img class="story-img-small" src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&q=80&fit=crop" alt="Food detail" loading="lazy">
+  </div>
+  <div class="story-content reveal">
+    <p class="section-eyebrow">// Our Story</p>
+    <h2 class="section-title">Crafted with<br><em>Passion.</em></h2>
+    <p class="story-text">Founded in 2015 by Chef Antoine Moreau, Maison was born from a simple belief — that great food has the power to bring people together. Every dish tells a story of the land, the season, and the hands that prepared it.</p>
+    <p class="story-text">We work directly with local farmers and producers to source only the finest ingredients, changing our menu with the seasons to honor what nature gives us.</p>
+    <div class="story-stats">
+      <div>
+        <div class="story-stat-num">9yr</div>
+        <div class="story-stat-label">In Business</div>
+      </div>
+      <div>
+        <div class="story-stat-num">12K+</div>
+        <div class="story-stat-label">Happy Guests</div>
+      </div>
+      <div>
+        <div class="story-stat-num">3★</div>
+        <div class="story-stat-label">Michelin Stars</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="menu-header reveal">
+    <div>
+      <p class="section-eyebrow">// Signature Dishes</p>
+      <h2 class="section-title">Our<br><em>Menu.</em></h2>
+    </div>
+    <a href="#" class="btn-primary">Full Menu</a>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card reveal">
+      <div class="menu-card-img">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=80&fit=crop" alt="Dish" loading="lazy">
+      </div>
+      <div class="menu-card-body">
+        <div class="menu-card-tag">Starter</div>
+        <div class="menu-card-name">Truffle Risotto</div>
+        <div class="menu-card-desc">Aged Arborio rice, black truffle shavings, aged Parmesan, wild herbs from our garden.</div>
+        <div class="menu-card-line"></div>
+        <div class="menu-card-price">€28</div>
+      </div>
+    </div>
+    <div class="menu-card reveal" style="transition-delay:.1s">
+      <div class="menu-card-img">
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=80&fit=crop" alt="Dish" loading="lazy">
+      </div>
+      <div class="menu-card-body">
+        <div class="menu-card-tag">Main Course</div>
+        <div class="menu-card-name">Duck Confit</div>
+        <div class="menu-card-desc">Slow-cooked duck leg, cherry reduction, roasted root vegetables, fresh thyme jus.</div>
+        <div class="menu-card-line"></div>
+        <div class="menu-card-price">€46</div>
+      </div>
+    </div>
+    <div class="menu-card reveal" style="transition-delay:.2s">
+      <div class="menu-card-img">
+        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=700&q=80&fit=crop" alt="Dessert" loading="lazy">
+      </div>
+      <div class="menu-card-body">
+        <div class="menu-card-tag">Dessert</div>
+        <div class="menu-card-name">Crème Brûlée</div>
+        <div class="menu-card-desc">Classic vanilla custard, caramelized sugar crust, seasonal berry compote.</div>
+        <div class="menu-card-line"></div>
+        <div class="menu-card-price">€16</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience">
+  <div class="exp-content reveal">
+    <p class="section-eyebrow">// The Experience</p>
+    <h2 class="section-title" style="color:var(--cream)">More Than<br><em>a Meal.</em></h2>
+    <ul class="exp-list">
+      <li class="exp-item">
+        <span class="exp-num">01</span>
+        <div>
+          <h3>Chef's Table</h3>
+          <p>An intimate 6-seat experience at the kitchen counter. Watch our chefs at work while enjoying a bespoke tasting menu.</p>
+        </div>
+      </li>
+      <li class="exp-item">
+        <span class="exp-num">02</span>
+        <div>
+          <h3>Wine Pairing</h3>
+          <p>Our sommelier curates a perfect pairing for every course, drawing from a cellar of over 400 carefully selected labels.</p>
+        </div>
+      </li>
+      <li class="exp-item">
+        <span class="exp-num">03</span>
+        <div>
+          <h3>Private Dining</h3>
+          <p>An exclusive room for up to 20 guests. Perfect for celebrations, corporate dinners, and unforgettable occasions.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="exp-img reveal">
+    <img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=900&q=80&fit=crop&crop=center" alt="Restaurant interior" loading="lazy">
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-header reveal">
+    <p class="section-eyebrow" style="text-align:center">// Guest Reviews</p>
+    <h2 class="section-title">What They<br><em>Say.</em></h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">An unforgettable evening. Every dish was a work of art — not just visually, but in flavour. We will absolutely be back.</p>
+      <div class="testimonial-name">Sophie Laurent</div>
+      <div class="testimonial-detail">Paris, France · Visited March 2024</div>
+    </div>
+    <div class="testimonial reveal" style="transition-delay:.1s">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">The chef's table experience is something I'll never forget. Watching the kitchen in action while eating the most extraordinary food — magical.</p>
+      <div class="testimonial-name">James Whitfield</div>
+      <div class="testimonial-detail">London, UK · Visited January 2024</div>
+    </div>
+    <div class="testimonial reveal" style="transition-delay:.2s">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">We came for our anniversary and were treated like royalty. The private dining room is stunning and the food was beyond expectation.</p>
+      <div class="testimonial-name">Elena & Marco Rossi</div>
+      <div class="testimonial-detail">Milan, Italy · Visited February 2024</div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION CTA -->
+<section class="reservation" id="reserve">
+  <div class="reservation-bg">
+    <img src="https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=1600&q=80&fit=crop" alt="Restaurant" loading="lazy">
+  </div>
+  <div class="reservation-overlay"></div>
+  <div class="reservation-content reveal">
+    <p class="section-eyebrow">// Make a Reservation</p>
+    <h2>Join Us for<br><em>Dinner.</em></h2>
+    <div class="reservation-form">
+      <input class="reservation-input" type="email" placeholder="Your email address">
+      <button class="reservation-submit">Reserve Now</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand reveal">
+    <div class="footer-logo">Maison</div>
+    <p class="footer-tagline">A fine dining experience crafted with passion, served with grace. Sofia, Bulgaria.</p>
+    <p style="font-size:12px;color:rgba(245,240,232,.3);margin-top:8px">Built by pavel798</p>
+  </div>
+  <div class="footer-col reveal">
+    <h4>Navigate</h4>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#reserve">Reserve</a></li>
+    </ul>
+  </div>
+  <div class="footer-col reveal">
+    <h4>Experience</h4>
+    <ul>
+      <li><a href="#">Chef's Table</a></li>
+      <li><a href="#">Wine Pairing</a></li>
+      <li><a href="#">Private Dining</a></li>
+      <li><a href="#">Events</a></li>
+    </ul>
+  </div>
+  <div class="footer-col reveal">
+    <h4>Visit Us</h4>
+    <ul>
+      <li><a href="#">Tue–Sun, 18:00–23:00</a></li>
+      <li><a href="#">+359 2 123 4567</a></li>
+      <li><a href="#">hello@maison.bg</a></li>
+      <li><a href="#">Sofia, Bulgaria</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2024 Maison Fine Dining. All rights reserved.</p>
+  <p>Sofia, Bulgaria</p>
+</div>
+
+<script>
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
